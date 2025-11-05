@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File & URL Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<style>
+* {
+  margin: 0; padding: 0; box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+body {
+  background: linear-gradient(135deg, #141E30, #243B55);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+.container {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 25px;
+  width: 100%;
+  max-width: 450px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+input[type="text"] {
+  width: 100%;
+  padding: 12px 15px;
+  margin: 10px 0;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+  transition: 0.3s;
+}
+input:focus {
+  border-color: #00e6ff;
+  box-shadow: 0 0 8px #00e6ff;
+}
+.drop-zone {
+  border: 2px dashed #00e6ff;
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+  color: #aaa;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.3s;
+}
+.drop-zone:hover {
+  background: rgba(0,230,255,0.1);
+  color: #fff;
+}
+.drop-zone.dragover {
+  background: rgba(0,230,255,0.2);
+  border-color: #00f5a0;
+  color: #00f5a0;
+}
+.btns {
+  display: flex;
+  justify-content: space-between;
+  margin: 15px 0;
+}
+button {
+  background: linear-gradient(135deg, #6a11cb, #2575fc);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  padding: 10px 20px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 48%;
+  justify-content: center;
+}
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 10px rgba(100, 149, 237, 0.6);
+}
+.output {
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 15px;
+  min-height: 40px;
+  border: 1px solid rgba(255,255,255,0.15);
+  text-align: center;
+  word-wrap: break-word;
+}
+.output a {
+  color: #00f5a0;
+  text-decoration: none;
+  font-weight: 600;
+}
+.output a:hover {
+  text-decoration: underline;
+}
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(8px);
+  padding: 10px 0;
+  overflow: hidden;
+}
+.slider {
+  display: inline-block;
+  white-space: nowrap;
+  animation: slide 15s linear infinite;
+  font-weight: 500;
+  color: #00f5a0;
+  letter-spacing: 1px;
+}
+@keyframes slide {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <input type="text" id="baseUrl" placeholder="Enter Base URL (e.g. https://example.com/app?id=)">
+  <input type="text" id="param" placeholder="Enter Parameter (optional)">
+  
+  <div class="drop-zone" id="dropZone">
+    <i class="fas fa-cloud-upload-alt fa-2x"></i><br>
+    Drag & drop file here or click to upload
+    <input type="file" id="fileInput" hidden>
+  </div>
+
+  <div class="btns">
+    <button onclick="generateUrl()"><i class="fas fa-link"></i> Generate</button>
+    <button onclick="copyUrl()"><i class="fas fa-copy"></i> Copy</button>
+  </div>
+
+  <div class="output" id="result">Your generated URL will appear here.</div>
+</div>
+
+<footer>
+  <div class="slider">💬 If there is any fault in any tool please let us know 💬</div>
+</footer>
+
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('click', () => fileInput.click());
+
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.classList.add('dragover');
+});
+
+dropZone.addEventListener('dragleave', () => {
+  dropZone.classList.remove('dragover');
+});
+
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  fileInput.files = e.dataTransfer.files;
+  handleFile(fileInput.files[0]);
+});
+
+fileInput.addEventListener('change', e => {
+  handleFile(e.target.files[0]);
+});
+
+let fileUrl = '';
+
+function handleFile(file) {
+  if (file) {
+    fileUrl = URL.createObjectURL(file);
+    document.getElementById('result').innerHTML = `<a href="${fileUrl}" target="_blank">${file.name}</a>`;
+  }
+}
+
+function generateUrl() {
+  const base = document.getElementById('baseUrl').value.trim();
+  const param = document.getElementById('param').value.trim();
+  const result = document.getElementById('result');
+
+  if (fileUrl) {
+    result.innerHTML = `<a href="${fileUrl}" target="_blank">${fileUrl}</a>`;
+    return;
+  }
+  
+  if (!base) {
+    result.innerText = "Please enter a base URL or upload a file.";
+    return;
+  }
+  
+  const finalUrl = base + encodeURIComponent(param);
+  result.innerHTML = `<a href="${finalUrl}" target="_blank">${finalUrl}</a>`;
+}
+
+function copyUrl() {
+  const text = document.getElementById('result').innerText;
+  if (!text || text.includes('appear here')) {
+    alert("No URL to copy!");
+    return;
+  }
+  navigator.clipboard.writeText(text);
+  alert("✅ URL copied to clipboard!");
+}
+</script>
+
+</body>
+</html>
